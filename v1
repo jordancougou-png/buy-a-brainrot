@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steal a Brainrot - Idle Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        #header {
+            background: rgba(0,0,0,0.8);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid #ff00ff;
+        }
+
+        #money {
+            font-size: 48px;
+            color: #00ff00;
+            text-shadow: 0 0 20px #00ff00;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        #money:hover {
+            transform: scale(1.05);
+        }
+
+        #money:active {
+            transform: scale(0.95);
+        }
+
+        #moneyPerSec {
+            font-size: 20px;
+            color: #ffff00;
+            margin-top: 10px;
+        }
+
+        #rebirthBtn {
+            margin-top: 15px;
+            background: linear-gradient(135deg, #ff00ff, #ff1493, #ff00ff);
+            color: white;
+            border: 3px solid #fff;
+            padding: 15px 30px;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 10px #000;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        #rebirthBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px #ff00ff;
+        }
+
+        #rebirthBtn.cantRebirth {
+            opacity: 0.5;
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 10px #ff00ff; }
+            50% { box-shadow: 0 0 30px #ff00ff; }
+        }
+
+        #rebirthInfo {
+            font-size: 16px;
+            color: #00ffff;
+            margin-top: 5px;
+        }
+
+        #adminBtn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: #888;
+            border: 2px solid #333;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        #adminBtn:hover {
+            background: rgba(50,50,50,0.9);
+            color: #aaa;
+        }
+
+        #adminPanelBtn {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff0000, #ff00ff);
+            color: white;
+            border: 3px solid white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: none;
+            text-shadow: 0 0 5px #000;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        #adminPanelBtn.unlocked {
+            display: block;
+        }
+
+        #adminPanelBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(255,0,255,0.8);
+        }
+
+        #indexBtn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #ff00ff, #00ffff);
+            color: white;
+            border: 3px solid white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 5px #000;
+        }
+
+        #indexBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255,0,255,0.8);
+        }
+
+        #adminModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #adminModal.show {
+            display: flex;
+        }
+
+        #adminPanel {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 40px;
+            border-radius: 20px;
+            border: 5px solid #ff00ff;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255,0,255,0.5);
+        }
+
+        #adminPanel h2 {
+            color: #ff00ff;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+
+        #adminPanel input {
+            padding: 15px;
+            font-size: 24px;
+            border-radius: 10px;
+            border: 3px solid #00ffff;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            width: 200px;
+            letter-spacing: 10px;
+        }
+
+        #adminPanel button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: none;
+            margin: 0 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #adminPanel button:hover {
+            transform: scale(1.1);
+        }
+
+        .submitBtn {
+            background: linear-gradient(135deg, #00ff00, #00aa00);
+            color: white;
+        }
+
+        .cancelBtn {
+            background: linear-gradient(135deg, #ff0000, #aa0000);
+            color: white;
+        }
+
+        #indexModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        #indexModal.show {
+            display: flex;
+        }
+
+        #indexPanel {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px;
+            border-radius: 20px;
+            border: 5px solid #00ffff;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(0,255,255,0.5);
+        }
+
+        #indexPanel h2 {
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ffff;
+            font-size: 32px;
+        }
+
+        .indexRaritySection {
+            margin-bottom: 25px;
+        }
+
+        .indexRarityTitle {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .indexGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .indexItem {
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid;
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .indexItem.discovered {
+            opacity: 1;
+        }
+
+        .indexItem.undiscovered {
+            opacity: 0.3;
+            filter: grayscale(1);
+        }
+
+        .indexItem:hover {
+            transform: scale(1.05);
+        }
+
+        .indexItem .emoji {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .indexItem .name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .indexItem .stats {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .indexStats {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: #ffff00;
+        }
+
+        #closeIndexBtn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 15px 30px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #ff0000, #aa0000);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #closeIndexBtn:hover {
+            transform: scale(1.1);
+        }
+
+        #adminPanelModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        #adminPanelModal.show {
+            display: flex;
+        }
+
+        #adminPanelContent {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px;
+            border-radius: 20px;
+            border: 5px solid #ff00ff;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(255,0,255,0.8);
+        }
+
+        #adminPanelContent h2 {
+            color: #ff00ff;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff00ff;
+            font-size: 32px;
+        }
+
+        .adminBrainrotGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .adminBrainrotItem {
+            background: rgba(0,0,0,0.6);
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .adminBrainrotItem:hover {
+            transform: scale(1.05);
+        }
+
+        .adminBrainrotItem .emoji {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .adminBrainrotItem .name {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .adminBrainrotItem .stats {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        #closeAdminPanelBtn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 15px 30px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #ff0000, #aa0000);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #closeAdminPanelBtn:hover {
+            transform: scale(1.1);
+        }
+
+        #leaderboardBtn {
+            position: fixed;
+            bottom: 20px;
+            left: 180px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: white;
+            border: 3px solid white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-shadow: 0 0 5px #000;
+        }
+
+        #leaderboardBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255,215,0,0.8);
+        }
+
+        #leaderboardModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #leaderboardModal.show {
+            display: flex;
+        }
+
+        #leaderboardPanel {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px;
+            border-radius: 20px;
+            border: 5px solid #FFD700;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+            box-shadow: 0 0 50px rgba(255,215,0,0.5);
+        }
+
+        #leaderboardPanel h2 {
+            color: #FFD700;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #FFD700;
+            font-size: 32px;
+        }
+
+        .leaderboardEntry {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid;
+            transition: transform 0.2s;
+        }
+
+        .leaderboardEntry:hover {
+            transform: scale(1.02);
+        }
+
+        .leaderboardEntry.rank1 { border-color: #FFD700; background: rgba(255,215,0,0.2); }
+        .leaderboardEntry.rank2 { border-color: #C0C0C0; background: rgba(192,192,192,0.2); }
+        .leaderboardEntry.rank3 { border-color: #CD7F32; background: rgba(205,127,50,0.2); }
+
+        .leaderboardRank {
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        .leaderboardName {
+            flex: 1;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .leaderboardScore {
+            font-size: 18px;
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        #closeLeaderboardBtn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 15px 30px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #ff0000, #aa0000);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #closeLeaderboardBtn:hover {
+            transform: scale(1.1);
+        }
+
+        #nameModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.98);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        #namePanel {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 40px;
+            border-radius: 20px;
+            border: 5px solid #ff00ff;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255,0,255,0.5);
+        }
+
+        #namePanel h2 {
+            color: #ff00ff;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff00ff;
+            font-size: 32px;
+        }
+
+        #namePanel input {
+            padding: 15px;
+            font-size: 20px;
+            border-radius: 10px;
+            border: 3px solid #00ffff;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            width: 300px;
+        }
+
+        #namePanel button {
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: none;
+            background: linear-gradient(135deg, #00ff00, #00aa00);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #namePanel button:hover {
+            transform: scale(1.1);
+        }
+
+        #conveyorContainer {
+            position: relative;
+            height: 200px;
+            background: linear-gradient(180deg, #555 0%, #333 50%, #555 100%);
+            border: 5px solid #000;
+            margin: 30px auto;
+            width: 90%;
+            max-width: 1200px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        #conveyor {
+            position: absolute;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            animation: scroll 60s linear infinite;
+        }
+
+        @keyframes scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        .conveyorLine {
+            position: absolute;
+            width: 100%;
+            height: 20px;
+            background: repeating-linear-gradient(
+                90deg,
+                #ffff00,
+                #ffff00 20px,
+                #000 20px,
+                #000 40px
+            );
+            top: 50%;
+            transform: translateY(-50%);
+            opacity: 0.3;
+        }
+
+        .brainrotOnBelt {
+            position: relative;
+            margin: 0 40px;
+            cursor: pointer;
+            transition: transform 0.3s, opacity 0.3s;
+            text-align: center;
+        }
+
+        .brainrotOnBelt:hover {
+            transform: scale(1.2);
+        }
+
+        .brainrotOnBelt .emoji {
+            font-size: 70px;
+            animation: bounce 0.8s ease-in-out infinite;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.8));
+        }
+
+        .brainrotOnBelt .price {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            white-space: nowrap;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(-5px); }
+            50% { transform: translateY(5px); }
+        }
+
+        #baseContainer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px;
+            flex-wrap: wrap;
+        }
+
+        .baseSlot {
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.1);
+            border: 3px dashed #666;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .baseSlot.filled {
+            background: rgba(0,255,0,0.2);
+            border-color: #00ff00;
+            border-style: solid;
+            cursor: pointer;
+        }
+
+        .baseSlot.filled:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0,255,0,0.5);
+        }
+
+        .baseSlot .income {
+            position: absolute;
+            bottom: 5px;
+            font-size: 14px;
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        .baseSlot .deleteBtn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background: #ff0000;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            border: 2px solid white;
+            z-index: 10;
+        }
+
+        .baseSlot.filled:hover .deleteBtn {
+            display: flex;
+        }
+
+        .deleteBtn:hover {
+            background: #cc0000;
+            transform: scale(1.2);
+        }
+
+        .common { border-color: #808080; }
+        .rare { border-color: #4169E1; }
+        .epic { border-color: #9370DB; }
+        .legendary { border-color: #FFD700; }
+        .mythic { border-color: #FF1493; animation: rainbow 2s linear infinite; }
+        .secret { border-color: #000; animation: glitch 1s infinite; }
+        .og { border-color: #FFD700; animation: ogGlow 2s ease-in-out infinite; box-shadow: 0 0 20px #FFD700; }
+
+        @keyframes ogGlow {
+            0%, 100% { 
+                border-color: #FFD700; 
+                box-shadow: 0 0 20px #FFD700;
+            }
+            50% { 
+                border-color: #FFA500; 
+                box-shadow: 0 0 40px #FFA500;
+            }
+        }
+
+        @keyframes rainbow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        @keyframes glitch {
+            0%, 100% { filter: brightness(1); }
+            25% { filter: brightness(1.5) hue-rotate(90deg); }
+            50% { filter: brightness(0.8) hue-rotate(180deg); }
+            75% { filter: brightness(1.5) hue-rotate(270deg); }
+        }
+
+        #notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(0,0,0,0.95);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 200;
+            border: 5px solid;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        #notification.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .floatingMoney {
+            position: fixed;
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ff00;
+            pointer-events: none;
+            animation: floatUp 2s ease-out forwards;
+            text-shadow: 0 0 5px #00ff00;
+            z-index: 1000;
+        }
+
+        @keyframes floatUp {
+            0% { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% { 
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        h3 {
+            text-align: center;
+            font-size: 28px;
+            margin: 20px;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        #instructions {
+            text-align: center;
+            color: #ffff00;
+            font-size: 16px;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">
+        <div id="money" onclick="clickMoney()">💵 $100</div>
+        <div id="moneyPerSec">💰 +$0/sec</div>
+        <button id="rebirthBtn" onclick="rebirth()">
+            🔄 REBIRTH
+        </button>
+        <div id="rebirthInfo">Rebirth: 0 | Coût: $1000 | Base: +2 slots</div>
+    </div>
+
+    <h3>🎪 TAPIS ROULANT - Clique pour acheter!</h3>
+    <div id="instructions">👆 Clique sur les brainrots qui passent pour les acheter!</div>
+    <div id="conveyorContainer">
+        <div class="conveyorLine"></div>
+        <div id="conveyor"></div>
+    </div>
+
+    <h3>🏠 MA BASE</h3>
+    <div id="instructions">💰 Clique pour collecter l'argent | ❌ Survole et clique sur X pour supprimer</div>
+    <div id="baseContainer"></div>
+
+    <div id="notification"></div>
+
+    <button id="indexBtn" onclick="openIndex()">📖 Index</button>
+    <button id="leaderboardBtn" onclick="openLeaderboard()">🏆 Classement</button>
+    <button id="adminPanelBtn" onclick="openAdminPanelMenu()">⚙️ Admin Panel</button>
+    <button id="adminBtn" onclick="openAdminPanel()">🔐 Admin</button>
+
+    <div id="nameModal">
+        <div id="namePanel">
+            <h2>🎮 BIENVENUE DANS STEAL A BRAINROT!</h2>
+            <p style="color: #00ffff; margin-bottom: 20px;">Entre ton nom pour le classement:</p>
+            <input type="text" id="playerNameInput" maxlength="15" placeholder="Ton pseudo..." onkeypress="if(event.key==='Enter') setPlayerName()">
+            <br>
+            <button onclick="setPlayerName()">✅ Commencer</button>
+        </div>
+    </div>
+
+    <div id="indexModal">
+        <div id="indexPanel">
+            <h2>📖 INDEX DES BRAINROTS</h2>
+            <div class="indexStats" id="indexStats"></div>
+            <div id="indexContent"></div>
+            <button id="closeIndexBtn" onclick="closeIndex()">❌ Fermer</button>
+        </div>
+    </div>
+
+    <div id="adminModal">
+        <div id="adminPanel">
+            <h2>🔐 ADMIN PANEL</h2>
+            <p style="color: #00ffff; margin-bottom: 20px;">Entre le code secret:</p>
+            <input type="password" id="adminCode" maxlength="4" placeholder="****">
+            <br>
+            <button class="submitBtn" onclick="submitAdminCode()">✅ Valider</button>
+            <button class="cancelBtn" onclick="closeAdminPanel()">❌ Annuler</button>
+        </div>
+    </div>
+
+    <div id="adminPanelModal">
+        <div id="adminPanelContent">
+            <h2>⚙️ ADMIN PANEL - SPAWN BRAINROTS</h2>
+            <p style="text-align: center; color: #ffff00; margin-bottom: 20px;">Clique sur un brainrot pour l'ajouter à ta base</p>
+            <div id="adminBrainrotList"></div>
+            <button id="closeAdminPanelBtn" onclick="closeAdminPanelMenu()">❌ Fermer</button>
+        </div>
+    </div>
+
+    <div id="leaderboardModal">
+        <div id="leaderboardPanel">
+            <h2>🏆 CLASSEMENT</h2>
+            <p style="text-align: center; color: #ffff00; margin-bottom: 20px;">Top 10 des meilleures bases par revenu/seconde</p>
+            <div id="leaderboardList"></div>
+            <button id="closeLeaderboardBtn" onclick="closeLeaderboard()">❌ Fermer</button>
+        </div>
+    </div>
+
+    <script>
+        const brainrotData = [
+            // COMMON
+            { emoji: '🚽', name: 'Skibidi Toilet', price: 10, income: 1, rarity: 'common', spawnChance: 0.12 },
+            { emoji: '😈', name: 'Baby Gronk', price: 25, income: 2, rarity: 'common', spawnChance: 0.12 },
+            { emoji: '🧃', name: 'Grimace Shake', price: 40, income: 3, rarity: 'common', spawnChance: 0.12 },
+            { emoji: '🤡', name: 'Fanum Tax', price: 60, income: 4, rarity: 'common', spawnChance: 0.11 },
+            { emoji: '🍕', name: 'Pizza Tower', price: 80, income: 5, rarity: 'common', spawnChance: 0.11 },
+            { emoji: '🐸', name: 'Pepe Frog', price: 100, income: 6, rarity: 'common', spawnChance: 0.10 },
+            { emoji: '😭', name: 'Crying Emoji', price: 120, income: 7, rarity: 'common', spawnChance: 0.10 },
+            // RARE
+            { emoji: '💀', name: 'Skull Emoji', price: 150, income: 10, rarity: 'rare', spawnChance: 0.07 },
+            { emoji: '🤖', name: 'Ohio Boss', price: 300, income: 20, rarity: 'rare', spawnChance: 0.06 },
+            { emoji: '🧠', name: 'Brain Rot', price: 500, income: 35, rarity: 'rare', spawnChance: 0.05 },
+            { emoji: '🗿', name: 'Moai Statue', price: 800, income: 60, rarity: 'rare', spawnChance: 0.04 },
+            { emoji: '🐈', name: 'Bingus Cat', price: 1200, income: 85, rarity: 'rare', spawnChance: 0.035 },
+            { emoji: '🦖', name: 'T-Rex', price: 1600, income: 110, rarity: 'rare', spawnChance: 0.03 },
+            // EPIC
+            { emoji: '👹', name: 'Huggy Wuggy', price: 2000, income: 150, rarity: 'epic', spawnChance: 0.025 },
+            { emoji: '🔥', name: 'Rizz Master', price: 4000, income: 300, rarity: 'epic', spawnChance: 0.02 },
+            { emoji: '💎', name: 'Sigma Male', price: 7500, income: 550, rarity: 'epic', spawnChance: 0.015 },
+            { emoji: '🎮', name: 'Kai Cenat', price: 12000, income: 900, rarity: 'epic', spawnChance: 0.012 },
+            { emoji: '🎪', name: 'Digital Circus', price: 18000, income: 1300, rarity: 'epic', spawnChance: 0.01 },
+            { emoji: '🌭', name: 'Glizzy', price: 25000, income: 1800, rarity: 'epic', spawnChance: 0.008 },
+            // LEGENDARY
+            { emoji: '👑', name: 'Gigachad', price: 30000, income: 2500, rarity: 'legendary', spawnChance: 0.006 },
+            { emoji: '⚡', name: 'IShowSpeed', price: 60000, income: 5000, rarity: 'legendary', spawnChance: 0.005 },
+            { emoji: '🌟', name: 'Livvy Dunne', price: 100000, income: 8500, rarity: 'legendary', spawnChance: 0.004 },
+            { emoji: '🦅', name: 'John Pork', price: 180000, income: 15000, rarity: 'legendary', spawnChance: 0.003 },
+            { emoji: '🧌', name: 'Troll Face', price: 250000, income: 22000, rarity: 'legendary', spawnChance: 0.0025 },
+            { emoji: '🐺', name: 'Walter White', price: 350000, income: 30000, rarity: 'legendary', spawnChance: 0.002 },
+            // MYTHIC
+            { emoji: '🌈', name: 'Ultra Brainrot', price: 500000, income: 50000, rarity: 'mythic', spawnChance: 0.0015 },
+            { emoji: '✨', name: 'Rizzler', price: 1000000, income: 100000, rarity: 'mythic', spawnChance: 0.001 },
+            { emoji: '🎭', name: 'Caseoh', price: 2500000, income: 250000, rarity: 'mythic', spawnChance: 0.0008 },
+            { emoji: '🦄', name: 'Dream Stan', price: 5000000, income: 500000, rarity: 'mythic', spawnChance: 0.0006 },
+            { emoji: '👻', name: 'Phantom Tax', price: 8000000, income: 800000, rarity: 'mythic', spawnChance: 0.0004 },
+            // SECRET
+            { emoji: '👽', name: 'Gegagedigedagedago', price: 10000000, income: 1000000, rarity: 'secret', spawnChance: 0.00015 },
+            { emoji: '🌌', name: 'Turkish Quandale', price: 50000000, income: 5000000, rarity: 'secret', spawnChance: 0.00008 },
+            { emoji: '🎺', name: 'Doot Doot', price: 80000000, income: 8000000, rarity: 'secret', spawnChance: 0.00005 },
+            { emoji: '🍔', name: 'Big Chungus', price: 100000000, income: 10000000, rarity: 'secret', spawnChance: 0.00003 },
+            // OG RARITY
+            { emoji: '🍓🐘', name: 'Strawberry Elephant', price: 500000000, income: 10000000000, rarity: 'og', spawnChance: 0 },
+            { emoji: '⚡💎', name: 'Utrutr', price: 1000000000000, income: 1000000000000, rarity: 'og', spawnChance: 0 },
+            // ADMIN ONLY
+            { emoji: '👾', name: 'OG Brainrot', price: 100000000, income: 50000000, rarity: 'secret', spawnChance: 0 }
+        ];
+
+        let money = 100;
+        let moneyPerSec = 0;
+        let ownedBrainrots = {};
+        let baseSlots = [];
+        let rebirthCount = 0;
+        let rebirthBonus = 0;
+        let discoveredBrainrots = new Set();
+        let adminPanelUnlocked = false;
+        let playerName = '';
+        let leaderboard = [];
+        let adminCodesUsed = {
+            '5656': 0,
+            '6661': 0,
+            '1243': 0
+        };
+        const MAX_CODE_USES = 3;
+        const BASE_REBIRTH_COST = 1000;
+        const INITIAL_BASE_SLOTS = 8;
+        const MAX_REBIRTH = 20;
+
+        function init() {
+            // Demander le nom du joueur
+            if (!playerName) {
+                showNamePrompt();
+            }
+            
+            const maxSlots = INITIAL_BASE_SLOTS + (rebirthCount * 2);
+            baseSlots = [];
+            for (let i = 0; i < maxSlots; i++) {
+                baseSlots.push(null);
+            }
+            renderBase();
+            setupConveyor();
+            updateRebirthButton();
+            loadLeaderboard();
+            
+            setInterval(generateMoney, 1000);
+            setInterval(updateLeaderboard, 5000); // Update leaderboard toutes les 5 secondes
+            updateDisplay();
+        }
+
+        function setupConveyor() {
+            const conveyor = document.getElementById('conveyor');
+            
+            // Créer 2 fois les brainrots pour un défilement infini
+            for (let i = 0; i < 2; i++) {
+                brainrotData.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'brainrotOnBelt';
+                    div.innerHTML = `
+                        <div class="price">💵 ${formatNumber(item.price)}</div>
+                        <div class="emoji">${item.emoji}</div>
+                    `;
+                    div.onclick = function(e) {
+                        e.stopPropagation();
+                        buyBrainrotFromBelt(item, this);
+                    };
+                    conveyor.appendChild(div);
+                });
+            }
+        }
+
+        function renderBase() {
+            const container = document.getElementById('baseContainer');
+            container.innerHTML = '';
+            
+            baseSlots.forEach((slot, index) => {
+                const div = document.createElement('div');
+                div.className = 'baseSlot' + (slot ? ` filled ${slot.rarity}` : '');
+                
+                if (slot) {
+                    div.innerHTML = `
+                        <div class="deleteBtn" onclick="event.stopPropagation(); deleteFromBase(${index})">❌</div>
+                        ${slot.emoji}
+                        <div class="income">+$${formatNumber(slot.accumulatedMoney)}</div>
+                    `;
+                    div.onclick = () => collectFromSlot(index);
+                } else {
+                    div.innerHTML = '❓';
+                }
+                
+                container.appendChild(div);
+            });
+        }
+
+        function buyBrainrotFromBelt(item, element) {
+            if (money < item.price) {
+                showNotification('❌ PAS ASSEZ D\'ARGENT!', '#ff0000');
+                return;
+            }
+            
+            const emptySlot = baseSlots.findIndex(s => s === null);
+            if (emptySlot === -1) {
+                showNotification('❌ BASE PLEINE! Fais un REBIRTH!', '#ff0000');
+                return;
+            }
+            
+            money -= item.price;
+            baseSlots[emptySlot] = { ...item, accumulatedMoney: 0 };
+            ownedBrainrots[item.name] = (ownedBrainrots[item.name] || 0) + 1;
+            
+            // Marquer comme découvert
+            discoveredBrainrots.add(item.name);
+            
+            // Faire disparaître le brainrot du tapis avec animation
+            if (element) {
+                element.style.transform = 'scale(0) rotate(360deg)';
+                element.style.opacity = '0';
+                setTimeout(() => {
+                    if (element.parentElement) {
+                        element.remove();
+                    }
+                }, 300);
+            }
+            
+            calculateMoneyPerSec();
+            renderBase();
+            updateDisplay();
+            updateRebirthButton();
+            
+            showNotification(`✅ ${item.name} acheté!`, getRarityColor(item.rarity));
+        }
+
+        function deleteFromBase(index) {
+            const slot = baseSlots[index];
+            if (!slot) return;
+            
+            // Rembourser 50% du prix
+            const refund = Math.floor(slot.price * 0.5);
+            money += refund;
+            
+            baseSlots[index] = null;
+            ownedBrainrots[slot.name] = Math.max(0, (ownedBrainrots[slot.name] || 0) - 1);
+            
+            calculateMoneyPerSec();
+            renderBase();
+            updateDisplay();
+            updateRebirthButton();
+            
+            showNotification(`🗑️ ${slot.name} vendu! +${formatNumber(refund)}`, '#ffaa00');
+        }
+
+        function rebirth() {
+            const cost = getRebirthCost();
+            
+            if (money < cost) {
+                showNotification('❌ PAS ASSEZ D\'ARGENT POUR REBIRTH!', '#ff0000');
+                return;
+            }
+            
+            // Calculer le bonus de rebirth (10% de l'argent actuel)
+            const bonus = Math.floor(money * 0.1);
+            rebirthBonus += bonus;
+            
+            // Reset
+            money = 100 + rebirthBonus;
+            rebirthCount++;
+            
+            // Agrandir la base
+            const newMaxSlots = INITIAL_BASE_SLOTS + (rebirthCount * 2);
+            baseSlots = [];
+            for (let i = 0; i < newMaxSlots; i++) {
+                baseSlots.push(null);
+            }
+            
+            ownedBrainrots = {};
+            
+            calculateMoneyPerSec();
+            renderBase();
+            updateDisplay();
+            updateRebirthButton();
+            
+            showNotification(`🔄 REBIRTH ${rebirthCount}! Base: ${newMaxSlots} slots | Bonus: +${formatNumber(rebirthBonus)}`, '#ff00ff');
+        }
+
+        function getRebirthCost() {
+            // Coût augmente exponentiellement: 1000, 5000, 25000, 125000...
+            return BASE_REBIRTH_COST * Math.pow(5, rebirthCount);
+        }
+
+        function updateRebirthButton() {
+            const btn = document.getElementById('rebirthBtn');
+            const info = document.getElementById('rebirthInfo');
+            const cost = getRebirthCost();
+            const nextSlots = INITIAL_BASE_SLOTS + ((rebirthCount + 1) * 2);
+            
+            if (money >= cost) {
+                btn.classList.remove('cantRebirth');
+            } else {
+                btn.classList.add('cantRebirth');
+            }
+            
+            info.textContent = `Rebirth: ${rebirthCount} | Coût: ${formatNumber(cost)} | Prochaine base: ${nextSlots} slots`;
+        }
+
+        function collectFromSlot(index) {
+            const slot = baseSlots[index];
+            if (!slot || slot.accumulatedMoney === 0) return;
+            
+            money += slot.accumulatedMoney;
+            
+            // Animation de l'argent qui monte
+            const baseContainer = document.getElementById('baseContainer');
+            const slotDiv = baseContainer.children[index];
+            const rect = slotDiv.getBoundingClientRect();
+            
+            const floating = document.createElement('div');
+            floating.className = 'floatingMoney';
+            floating.textContent = `+${formatNumber(slot.accumulatedMoney)}`;
+            floating.style.left = rect.left + rect.width / 2 + 'px';
+            floating.style.top = rect.top + 'px';
+            document.body.appendChild(floating);
+            
+            setTimeout(() => floating.remove(), 2000);
+            
+            slot.accumulatedMoney = 0;
+            renderBase();
+            updateDisplay();
+        }
+
+        function generateMoney() {
+            baseSlots.forEach(slot => {
+                if (slot) {
+                    slot.accumulatedMoney += slot.income;
+                }
+            });
+            renderBase();
+        }
+
+        function calculateMoneyPerSec() {
+            moneyPerSec = baseSlots.reduce((total, slot) => {
+                return total + (slot ? slot.income : 0);
+            }, 0);
+        }
+
+        function updateDisplay() {
+            document.getElementById('money').textContent = `💵 ${formatNumber(money)}`;
+            document.getElementById('moneyPerSec').textContent = `💰 +${formatNumber(moneyPerSec)}/sec`;
+            updateRebirthButton();
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000000000) return (num / 1000000000000).toFixed(1) + 'T';
+            if (num >= 1000000000) return (num / 1000000000).toFixed(1) + 'B';
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return Math.floor(num).toString();
+        }
+
+        function getRarityColor(rarity) {
+            const colors = {
+                common: '#808080',
+                rare: '#4169E1',
+                epic: '#9370DB',
+                legendary: '#FFD700',
+                mythic: '#FF1493',
+                secret: '#000000',
+                og: '#FFD700'
+            };
+            return colors[rarity];
+        }
+
+        function showNotification(text, color) {
+            const notif = document.getElementById('notification');
+            notif.textContent = text;
+            notif.style.borderColor = color;
+            notif.style.color = color;
+            notif.classList.add('show');
+            
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 2000);
+        }
+
+        function clickMoney() {
+            money += 1;
+            updateDisplay();
+            
+            const moneyEl = document.getElementById('money');
+            const rect = moneyEl.getBoundingClientRect();
+            
+            const floating = document.createElement('div');
+            floating.className = 'floatingMoney';
+            floating.textContent = '+$1';
+            floating.style.left = rect.left + rect.width / 2 + 'px';
+            floating.style.top = rect.top + rect.height + 'px';
+            document.body.appendChild(floating);
+            
+            setTimeout(() => floating.remove(), 2000);
+        }
+
+        function openAdminPanel() {
+            document.getElementById('adminModal').classList.add('show');
+            document.getElementById('adminCode').value = '';
+            document.getElementById('adminCode').focus();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminModal').classList.remove('show');
+        }
+
+        function submitAdminCode() {
+            const code = document.getElementById('adminCode').value;
+            
+            if (code === '5656') {
+                // Vérifier le nombre d'utilisations
+                if (adminCodesUsed['5656'] >= MAX_CODE_USES) {
+                    showNotification(`❌ CODE DÉJÀ UTILISÉ ${MAX_CODE_USES} FOIS!`, '#ff0000');
+                    closeAdminPanel();
+                    return;
+                }
+                
+                // Donner le OG Brainrot
+                const ogBrainrot = brainrotData.find(b => b.name === 'OG Brainrot');
+                
+                const emptySlot = baseSlots.findIndex(s => s === null);
+                if (emptySlot === -1) {
+                    showNotification('❌ BASE PLEINE! Fais un REBIRTH!', '#ff0000');
+                    closeAdminPanel();
+                    return;
+                }
+                
+                baseSlots[emptySlot] = { ...ogBrainrot, accumulatedMoney: 0 };
+                ownedBrainrots[ogBrainrot.name] = (ownedBrainrots[ogBrainrot.name] || 0) + 1;
+                adminCodesUsed['5656']++;
+                discoveredBrainrots.add(ogBrainrot.name);
+                
+                calculateMoneyPerSec();
+                renderBase();
+                updateDisplay();
+                
+                const remaining = MAX_CODE_USES - adminCodesUsed['5656'];
+                showNotification(`👾 OG BRAINROT DÉBLOQUÉ! +50M$/sec | Utilisations restantes: ${remaining}`, '#00ff00');
+                closeAdminPanel();
+                
+            } else if (code === '6661') {
+                // Vérifier le nombre d'utilisations
+                if (adminCodesUsed['6661'] >= MAX_CODE_USES) {
+                    showNotification(`❌ CODE DÉJÀ UTILISÉ ${MAX_CODE_USES} FOIS!`, '#ff0000');
+                    closeAdminPanel();
+                    return;
+                }
+                
+                // Donner le Strawberry Elephant
+                const strawberryElephant = brainrotData.find(b => b.name === 'Strawberry Elephant');
+                
+                const emptySlot = baseSlots.findIndex(s => s === null);
+                if (emptySlot === -1) {
+                    showNotification('❌ BASE PLEINE! Fais un REBIRTH!', '#ff0000');
+                    closeAdminPanel();
+                    return;
+                }
+                
+                baseSlots[emptySlot] = { ...strawberryElephant, accumulatedMoney: 0 };
+                ownedBrainrots[strawberryElephant.name] = (ownedBrainrots[strawberryElephant.name] || 0) + 1;
+                adminCodesUsed['6661']++;
+                discoveredBrainrots.add(strawberryElephant.name);
+                
+                calculateMoneyPerSec();
+                renderBase();
+                updateDisplay();
+                
+                const remaining = MAX_CODE_USES - adminCodesUsed['6661'];
+                showNotification(`🍓🐘 STRAWBERRY ELEPHANT DÉBLOQUÉ! +10B$/sec | Utilisations restantes: ${remaining}`, '#ff1493');
+                closeAdminPanel();
+                
+            } else if (code === '1243') {
+                // Vérifier le nombre d'utilisations
+                if (adminCodesUsed['1243'] >= MAX_CODE_USES) {
+                    showNotification(`❌ CODE DÉJÀ UTILISÉ ${MAX_CODE_USES} FOIS!`, '#ff0000');
+                    closeAdminPanel();
+                    return;
+                }
+                
+                // Remplir TOUTE la base avec Utrutr
+                const utrutr = brainrotData.find(b => b.name === 'Utrutr');
+                let filled = 0;
+                
+                for (let i = 0; i < baseSlots.length; i++) {
+                    if (baseSlots[i] === null) {
+                        baseSlots[i] = { ...utrutr, accumulatedMoney: 0 };
+                        ownedBrainrots[utrutr.name] = (ownedBrainrots[utrutr.name] || 0) + 1;
+                        filled++;
+                    }
+                }
+                
+                discoveredBrainrots.add(utrutr.name);
+                
+                if (filled === 0) {
+                    showNotification('❌ BASE DÉJÀ PLEINE!', '#ff0000');
+                    closeAdminPanel();
+                    return;
+                }
+                
+                adminCodesUsed['1243']++;
+                
+                calculateMoneyPerSec();
+                renderBase();
+                updateDisplay();
+                
+                const remaining = MAX_CODE_USES - adminCodesUsed['1243'];
+                showNotification(`⚡💎 BASE REMPLIE DE ${filled} UTRUTR! +${filled}T$/sec | Utilisations restantes: ${remaining}`, '#00ffff');
+                closeAdminPanel();
+                
+            } else if (code === '4512') {
+                // Débloquer l'Admin Panel
+                if (adminPanelUnlocked) {
+                    showNotification('⚙️ ADMIN PANEL DÉJÀ DÉBLOQUÉ!', '#ffff00');
+                } else {
+                    adminPanelUnlocked = true;
+                    document.getElementById('adminPanelBtn').classList.add('unlocked');
+                    showNotification('⚙️ ADMIN PANEL DÉBLOQUÉ! Check le bouton en bas à droite!', '#ff00ff');
+                }
+                closeAdminPanel();
+                
+            } else {
+                showNotification('❌ CODE INCORRECT!', '#ff0000');
+                document.getElementById('adminCode').value = '';
+            }
+        }
+
+        // Permettre de valider avec Enter
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('adminCode').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    submitAdminCode();
+                }
+            });
+        });
+
+        function openIndex() {
+            const modal = document.getElementById('indexModal');
+            const content = document.getElementById('indexContent');
+            const stats = document.getElementById('indexStats');
+            
+            // Calculer les stats
+            const totalBrainrots = brainrotData.filter(b => b.spawnChance > 0).length; // Exclure les admin
+            const discovered = discoveredBrainrots.size;
+            const percentage = ((discovered / totalBrainrots) * 100).toFixed(1);
+            
+            stats.textContent = `Découverts: ${discovered}/${totalBrainrots} (${percentage}%)`;
+            
+            // Grouper par rareté
+            const grouped = {
+                common: [],
+                rare: [],
+                epic: [],
+                legendary: [],
+                mythic: [],
+                secret: [],
+                og: []
+            };
+            
+            brainrotData.forEach(item => {
+                if (item.spawnChance > 0) { // Exclure les admin only
+                    grouped[item.rarity].push(item);
+                }
+            });
+            
+            content.innerHTML = '';
+            
+            // Afficher chaque rareté
+            Object.entries(grouped).forEach(([rarity, items]) => {
+                if (items.length === 0) return;
+                
+                const section = document.createElement('div');
+                section.className = 'indexRaritySection';
+                
+                const title = document.createElement('div');
+                title.className = `indexRarityTitle ${rarity}`;
+                title.textContent = rarity.toUpperCase();
+                section.appendChild(title);
+                
+                const grid = document.createElement('div');
+                grid.className = 'indexGrid';
+                
+                items.forEach(item => {
+                    const isDiscovered = discoveredBrainrots.has(item.name);
+                    
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = `indexItem ${rarity} ${isDiscovered ? 'discovered' : 'undiscovered'}`;
+                    itemDiv.innerHTML = `
+                        <div class="emoji">${isDiscovered ? item.emoji : '❓'}</div>
+                        <div class="name">${isDiscovered ? item.name : '???'}</div>
+                        <div class="stats">${isDiscovered ? `💵 ${formatNumber(item.price)} | 💰 +${formatNumber(item.income)}/s` : 'Non découvert'}</div>
+                    `;
+                    
+                    grid.appendChild(itemDiv);
+                });
+                
+                section.appendChild(grid);
+                content.appendChild(section);
+            });
+            
+            modal.classList.add('show');
+        }
+
+        function closeIndex() {
+            document.getElementById('indexModal').classList.remove('show');
+        }
+
+        function openAdminPanelMenu() {
+            if (!adminPanelUnlocked) {
+                showNotification('⚠️ ADMIN PANEL VERROUILLÉ! Trouve le code secret...', '#ff0000');
+                return;
+            }
+            
+            const modal = document.getElementById('adminPanelModal');
+            const list = document.getElementById('adminBrainrotList');
+            
+            // Grouper par rareté
+            const grouped = {
+                common: [],
+                rare: [],
+                epic: [],
+                legendary: [],
+                mythic: [],
+                secret: [],
+                og: []
+            };
+            
+            brainrotData.forEach(item => {
+                grouped[item.rarity].push(item);
+            });
+            
+            list.innerHTML = '';
+            
+            // Afficher chaque rareté
+            Object.entries(grouped).forEach(([rarity, items]) => {
+                if (items.length === 0) return;
+                
+                const section = document.createElement('div');
+                section.className = 'indexRaritySection';
+                
+                const title = document.createElement('div');
+                title.className = `indexRarityTitle ${rarity}`;
+                title.textContent = rarity.toUpperCase();
+                section.appendChild(title);
+                
+                const grid = document.createElement('div');
+                grid.className = 'adminBrainrotGrid';
+                
+                items.forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = `adminBrainrotItem ${rarity}`;
+                    itemDiv.innerHTML = `
+                        <div class="emoji">${item.emoji}</div>
+                        <div class="name">${item.name}</div>
+                        <div class="stats">💰 +${formatNumber(item.income)}/s</div>
+                    `;
+                    
+                    itemDiv.onclick = () => spawnBrainrotFromAdmin(item);
+                    
+                    grid.appendChild(itemDiv);
+                });
+                
+                section.appendChild(grid);
+                list.appendChild(section);
+            });
+            
+            modal.classList.add('show');
+        }
+
+        function closeAdminPanelMenu() {
+            document.getElementById('adminPanelModal').classList.remove('show');
+        }
+
+        function spawnBrainrotFromAdmin(item) {
+            const emptySlot = baseSlots.findIndex(s => s === null);
+            if (emptySlot === -1) {
+                showNotification('❌ BASE PLEINE! Fais un REBIRTH!', '#ff0000');
+                return;
+            }
+            
+            baseSlots[emptySlot] = { ...item, accumulatedMoney: 0 };
+            ownedBrainrots[item.name] = (ownedBrainrots[item.name] || 0) + 1;
+            discoveredBrainrots.add(item.name);
+            
+            calculateMoneyPerSec();
+            renderBase();
+            updateDisplay();
+            updateRebirthButton();
+            
+            showNotification(`✅ ${item.emoji} ${item.name} spawné!`, getRarityColor(item.rarity));
+        }
+
+        function showNamePrompt() {
+            const nameModal = document.getElementById('nameModal');
+            nameModal.style.display = 'flex';
+        }
+
+        function setPlayerName() {
+            const input = document.getElementById('playerNameInput');
+            const name = input.value.trim();
+            
+            if (name.length < 3) {
+                showNotification('❌ Le nom doit faire au moins 3 caractères!', '#ff0000');
+                return;
+            }
+            
+            if (name.length > 15) {
+                showNotification('❌ Le nom doit faire maximum 15 caractères!', '#ff0000');
+                return;
+            }
+            
+            playerName = name;
+            document.getElementById('nameModal').style.display = 'none';
+            showNotification(`👋 Bienvenue ${playerName}!`, '#00ff00');
+        }
+
+        function loadLeaderboard() {
+            // Simuler un leaderboard (en vrai tu utiliserais une base de données)
+            leaderboard = [
+                { name: 'JordanXW', income: 40000000000000 },
+                { name: 'ProGamer123', income: 35000000000000 },
+                { name: 'SkibidiMaster', income: 28000000000000 },
+                { name: 'RizzKing', income: 22000000000000 },
+                { name: 'BrainrotLord', income: 18000000000000 }
+            ];
+        }
+
+        function updateLeaderboard() {
+            // Mettre à jour le score du joueur dans le leaderboard
+            if (!playerName) return;
+            
+            const existingIndex = leaderboard.findIndex(entry => entry.name === playerName);
+            
+            if (existingIndex !== -1) {
+                leaderboard[existingIndex].income = moneyPerSec;
+            } else {
+                leaderboard.push({ name: playerName, income: moneyPerSec });
+            }
+            
+            // Trier par revenu
+            leaderboard.sort((a, b) => b.income - a.income);
+            
+            // Garder seulement le top 10
+            leaderboard = leaderboard.slice(0, 10);
+        }
+
+        function openLeaderboard() {
+            const modal = document.getElementById('leaderboardModal');
+            const list = document.getElementById('leaderboardList');
+            
+            list.innerHTML = '';
+            
+            leaderboard.forEach((entry, index) => {
+                const div = document.createElement('div');
+                const rank = index + 1;
+                let rankClass = '';
+                let medal = '';
+                
+                if (rank === 1) {
+                    rankClass = 'rank1';
+                    medal = '🥇';
+                } else if (rank === 2) {
+                    rankClass = 'rank2';
+                    medal = '🥈';
+                } else if (rank === 3) {
+                    rankClass = 'rank3';
+                    medal = '🥉';
+                } else {
+                    medal = `#${rank}`;
+                }
+                
+                div.className = `leaderboardEntry ${rankClass}`;
+                div.innerHTML = `
+                    <span class="leaderboardRank">${medal}</span>
+                    <span class="leaderboardName">${entry.name}${entry.name === playerName ? ' (Toi)' : ''}</span>
+                    <span class="leaderboardScore">💰 ${formatNumber(entry.income)}/s</span>
+                `;
+                
+                list.appendChild(div);
+            });
+            
+            modal.classList.add('show');
+        }
+
+        function closeLeaderboard() {
+            document.getElementById('leaderboardModal').classList.remove('show');
+        }
+
+        init();
+    </script>
+</body>
+</html>
